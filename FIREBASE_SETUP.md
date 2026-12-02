@@ -27,7 +27,6 @@ students/{studentId}
   level
   groupId
   parentUids: [uid, ...]
-  active
 
 students/{studentId}/attendance/{recordId}
   date
@@ -66,28 +65,59 @@ Do not use a phone number alone as authorization.
    to the correct student record's `parentUids`.
 8. Assign the admin custom claim only from a trusted server/Admin SDK process.
 
-Firebase web configuration is client-visible and is not a secret. Service
-account keys, private keys and Admin SDK credentials must never be committed
-to this repository or embedded in the APK.
+## Verified repository-specific details
+
+The current Android wrapper serves local assets at
+`https://appassets.androidplatform.net/assets/` through AndroidX
+WebViewAssetLoader. The parent portal already imports Firebase JavaScript SDK
+modules from Google's CDN and imports the local `firebase-config.js` module.
+That config file currently contains placeholders, so Firebase is not connected.
+
+The parent portal has an initial email/password sign-in and read-only Firestore
+queries. The admin page still uses localStorage for its password and records;
+it is not yet connected to Firebase. Do not treat its local password as secure
+authentication or expose real student records through it.
+
+The current Android Gradle applicationId is `ma.alphacours.app`; the debug
+build adds the suffix `.debug`. The uploaded Android
+`google-services.json` identifies package `Alpha.cours`, which does not match
+either current application ID. Do not copy that file into this Android project.
+For the current WebView-based JavaScript integration, the Web app configuration
+is the required client configuration; the Android JSON is not used by the
+existing WebView JavaScript SDK. If native Firebase Android SDK integration is
+added later, register Android app entries matching the exact application IDs.
+
+## Firebase client configuration
+
+Copy the configuration generated for the registered **Web app** from Firebase
+Console into `app/src/main/assets/firebase-config.js`. The Web config is public
+client configuration, not a secret. Do not place service-account JSON, private
+keys or Admin SDK credentials in this file or in the APK.
+
+The Web app config must contain the real values for `apiKey`, `authDomain`,
+`projectId`, `storageBucket`, `messagingSenderId` and `appId`. Do not
+reuse the Android app ID as the Web app ID.
 
 ## Migration sequence
 
 1. Provision Firebase and validate Authentication + Firestore rules in the
    Firebase Emulator Suite.
-2. Add a trusted admin backend (for example Cloud Functions) to provision
+2. Confirm the Web app configuration and test the parent sign-in flow in the
+   WebView origin.
+3. Add a trusted admin backend (for example Cloud Functions) to provision
    accounts, link parents, and write student records.
-3. Migrate existing local records only after reviewing and cleaning them.
+4. Migrate existing local records only after reviewing and cleaning them.
    Do not automatically upload localStorage because it may contain test data
    or records without verified parent identity.
-4. Replace admin local-only writes with authenticated cloud operations.
-5. Enable parent read-only access and verify cross-account isolation.
-6. Add audit logs, backups, retention rules and operational monitoring.
-7. Release only after security and device testing.
+5. Replace admin local-only writes with authenticated cloud operations.
+6. Enable parent read-only access and verify cross-account isolation.
+7. Add audit logs, backups, retention rules and operational monitoring.
+8. Release only after security and device testing.
 
 ## Current limitations
 
 - This scaffold does not create a Firebase project or configure billing.
-- No live cloud sync is active until valid Firebase client configuration,
+- No live cloud sync is active until valid Web client configuration,
   Authentication and Firestore are provisioned.
 - The existing admin interface still stores its records locally. It is not yet
   connected to Firestore.
