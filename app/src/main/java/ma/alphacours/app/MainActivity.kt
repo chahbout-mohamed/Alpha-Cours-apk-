@@ -8,10 +8,10 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import androidx.activity.ComponentActivity
+import android.app.Activity
 import androidx.webkit.WebViewAssetLoader
 
-class MainActivity : ComponentActivity() {
+class MainActivity : Activity() {
 
     private lateinit var webView: WebView
     private lateinit var assetLoader: WebViewAssetLoader
