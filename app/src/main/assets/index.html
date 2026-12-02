@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alpha-Cours | الدعم المدرسي والتحضير للامتحانات</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --accent: #16a34a;
+      --accent-dark: #15803d;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 84px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(9, 50, 86, 0.18);
+    }
+
+    header h1 {
+      font-size: 1.55rem;
+      margin-bottom: 6px;
+      letter-spacing: 0.3px;
+    }
+
+    header p {
+      font-size: 0.92rem;
+      opacity: 0.92;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 18px auto;
+      padding: 0 14px;
+    }
+
+    .tab-section {
+      display: none;
+    }
+
+    .tab-section.active {
+      display: block;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, #0f4c81, #1d6fa5);
+      color: #fff;
+      border: none;
+    }
+
+    .hero-banner h2 {
+      color: #fff;
+      font-size: 1.25rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: #ffffff;
+      color: var(--primary-dark);
+    }
+
+    .btn-whatsapp {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-whatsapp:hover {
+      background: var(--accent-dark);
+    }
+
+    .btn-call {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: #f8fafc;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .feature-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.92rem;
+    }
+
+    .feature-item strong {
+      display: block;
+      color: var(--primary-dark);
+      margin-bottom: 3px;
+    }
+
+    .info-list {
+      list-style: none;
+    }
+
+    .info-list li {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    .info-list li:last-child {
+      border-bottom: none;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .settings-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .status-badge.connected {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .recent-list {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .recent-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px;
+      z-index: 100;
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .nav-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background: #eff6ff;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Alpha-Cours</h1>
+    <p>الدعم المدرسي والتحضير للامتحانات والجهوية — سيدي علال البحراوي</p>
+  </header>
+
+  <main class="container">
+
+    <!-- تبويب الرئيسية -->
+    <section id="tab-home" class="tab-section active">
+      <div class="card hero-banner">
+        <h2>مرحباً بكم في مركز Alpha-Cours</h2>
+        <p>مرافقة أكاديمية منظمة لتلاميذ <strong>إعدادي</strong> و<strong>ثانوي تأهيلي جدع مشترك</strong> في <strong>المواد العلمية</strong> و<strong>التحضير للامتحانات والجهوية</strong>.</p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" onclick="switchTab('register')">سجّل الآن</button>
+          <a class="btn btn-whatsapp" href="https://api.whatsapp.com/send?phone=212672761407&text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20Alpha-Cours%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%A7%D9%84%D8%AA%D8%B3%D8%AC%D9%8A%D9%84." target="_blank" rel="noopener">تواصل عبر واتساب</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>لماذا يختار التلاميذ وأولياء الأمور Alpha-Cours؟</h2>
+        <div class="features-grid">
+          <div class="feature-item">
+            <strong>تسجيل مجاني</strong>
+            انطلاق سلس دون رسوم تسجيل مسبقة.
+          </div>
+          <div class="feature-item">
+            <strong>خبرة تفوق 10 سنوات</strong>
+            تأطير تربوي من أساتذة ذوي خبرة عالية.
+          </div>
+          <div class="feature-item">
+            <strong>أفواج محدودة</strong>
+            تركيز أكبر ومواكبة فردية لكل تلميذ.
+          </div>
+          <div class="feature-item">
+            <strong>متابعة مستمرة لأولياء الأمور</strong>
+            تواصل منتظم حول الحضور والأداء الدراسي.
+          </div>
+          <div class="feature-item">
+            <strong>امتحانات تجريبية دورية</strong>
+            تدريب عملي على أجواء الفروض والامتحانات والجهوية.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- تبويب الحصص والبرامج -->
+    <section id="tab-schedule" class="tab-section">
+      <div class="card">
+        <h2>نظام الحصص والبرامج</h2>
+        <ul class="info-list">
+          <li><strong>الوتيرة الأسبوعية:</strong> 3 حصص أسبوعياً، مدة كل حصة <strong>1.5 ساعة</strong>.</li>
+          <li><strong>المستويات المستهدفة:</strong> إعدادي، وثانوي تأهيلي جدع مشترك.</li>
+          <li><strong>المحاور الدراسية:</strong> المواد العلمية، والتحضير للامتحانات والجهوية.</li>
+          <li><strong>الرسوم الشهرية:</strong> تُحدد حسب المستوى والبرنامج عند التواصل المباشر مع الإدارة.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- تبويب التسجيل -->
+    <section id="tab-register" class="tab-section">
+      <div class="card">
+        <h2>استمارة طلب التسجيل</h2>
+        <form id="registrationForm">
+          <div class="form-group">
+            <label for="studentName">الاسم الكامل للتلميذ</label>
+            <input type="text" id="studentName" required placeholder="مثال: يوسف العمراني" />
+          </div>
+
+          <div class="form-group">
+            <label for="studentLevel">المستوى الدراسي</label>
+            <select id="studentLevel" required>
+              <option value="">اختر المستوى الدراسي</option>
+              <option value="إعدادي">إعدادي</option>
+              <option value="ثانوي تأهيلي جدع مشترك">ثانوي تأهيلي جدع مشترك</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="studentProgram">التوجه / البرنامج</label>
+            <select id="studentProgram" required>
+              <option value="">اختر البرنامج المطلوب</option>
+              <option value="المواد العلمية">المواد العلمية</option>
+              <option value="التحضير للامتحانات والجهوية">التحضير للامتحانات والجهوية</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="studentPhone">رقم الهاتف (للتواصل أو واتساب)</label>
+            <input type="tel" id="studentPhone" required placeholder="مثال: 06XXXXXXXX" />
+          </div>
+
+          <button type="submit" class="btn btn-whatsapp" style="width: 100%;">
+            حفظ وإرسال الطلب عبر واتساب
+          </button>
+        </form>
+
+        <div id="recentSubmissions" class="recent-list"></div>
+
+        <div class="settings-box">
+          <label for="sheetWebAppUrl">إعداد ربط Google Sheets (اختياري — رابط Web App)</label>
+          <input type="url" id="sheetWebAppUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+          <div class="hero-actions" style="margin-top: 10px;">
+            <button type="button" class="btn btn-outline" onclick="saveSheetUrl()">حفظ رابط الجدول</button>
+            <button type="button" class="btn btn-outline" onclick="clearSheetUrl()">مسح الرابط</button>
+          </div>
+          <span id="sheetStatus" class="status-badge">غير مرتبط بجدول Google Sheets</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- تبويب الموقع والتواصل -->
+    <section id="tab-contact" class="tab-section">
+      <div class="card">
+        <h2>الموقع والتواصل</h2>
+        <ul class="info-list">
+          <li><strong>العنوان:</strong> حي الناجي رقم 27، سيدي علال البحراوي.</li>
+          <li><strong>الهاتف (مكالمات):</strong> 0659609816</li>
+          <li><strong>واتساب:</strong> 0672761407</li>
+        </ul>
+        <div class="hero-actions">
+          <a class="btn btn-call" href="tel:0659609816">اتصال هاتفي</a>
+          <a class="btn btn-whatsapp" href="https://api.whatsapp.com/send?phone=212672761407" target="_blank" rel="noopener">مراسلة واتساب</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-tab="home" onclick="switchTab('home')">الرئيسية</button>
+    <button type="button" class="nav-btn" data-tab="schedule" onclick="switchTab('schedule')">الحصص</button>
+    <button type="button" class="nav-btn" data-tab="register" onclick="switchTab('register')">التسجيل</button>
+    <button type="button" class="nav-btn" data-tab="contact" onclick="switchTab('contact')">التواصل</button>
+  </nav>
+
+  <script>
+    const STORAGE_URL_KEY = "alpha_cours_sheet_url";
+    const STORAGE_LOGS_KEY = "alpha_cours_recent_logs";
+    const WHATSAPP_NUMBER = "212672761407";
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-section").forEach(sec => sec.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
+
+      const target = document.getElementById("tab-" + tabName);
+      if (target) target.classList.add("active");
+
+      const activeBtn = document.querySelector('.nav-btn[data-tab="' + tabName + '"]');
+      if (activeBtn) activeBtn.classList.add("active");
+    }
+
+    function updateSheetStatusBadge(url) {
+      const badge = document.getElementById("sheetStatus");
+      if (url && url.trim() !== "") {
+        badge.textContent = "مرتبط بجدول Google Sheets";
+        badge.classList.add("connected");
+      } else {
+        badge.textContent = "غير مرتبط بجدول Google Sheets";
+        badge.classList.remove("connected");
+      }
+    }
+
+    function saveSheetUrl() {
+      const input = document.getElementById("sheetWebAppUrl");
+      const url = input.value.trim();
+      localStorage.setItem(STORAGE_URL_KEY, url);
+      updateSheetStatusBadge(url);
+      alert(url ? "تم حفظ رابط Google Sheets بنجاح." : "تم تفريغ حقل الرابط.");
+    }
+
+    function clearSheetUrl() {
+      localStorage.removeItem(STORAGE_URL_KEY);
+      document.getElementById("sheetWebAppUrl").value = "";
+      updateSheetStatusBadge("");
+    }
+
+    function renderRecentLogs() {
+      const box = document.getElementById("recentSubmissions");
+      const logs = JSON.parse(localStorage.getItem(STORAGE_LOGS_KEY) || "[]");
+      if (!logs.length) {
+        box.innerHTML = "";
+        return;
+      }
+      box.innerHTML = "<strong>آخر الطلبات المرسلة على هذا الجهاز:</strong>" + logs.slice(0, 3).map(item =>
+        '<div class="recent-item">' +
+          '<strong>' + escapeHtml(item.name) + '</strong> — ' +
+          escapeHtml(item.level) + ' (' + escapeHtml(item.program) + ') • ' +
+          escapeHtml(item.phone) +
+        '</div>'
+      ).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, function (m) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+      });
+    }
+
+    document.getElementById("registrationForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const name = document.getElementById("studentName").value.trim();
+      const level = document.getElementById("studentLevel").value;
+      const program = document.getElementById("studentProgram").value;
+      const phone = document.getElementById("studentPhone").value.trim();
+
+      if (!name || !level || !program || !phone) return;
+
+      const payload = { name, level, program, phone };
+
+      const logs = JSON.parse(localStorage.getItem(STORAGE_LOGS_KEY) || "[]");
+      logs.unshift(payload);
+      localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(logs.slice(0, 10)));
+      renderRecentLogs();
+
+      const sheetUrl = (localStorage.getItem(STORAGE_URL_KEY) || document.getElementById("sheetWebAppUrl").value || "").trim();
+      if (sheetUrl) {
+        fetch(sheetUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }).catch(function () {});
+      }
+
+      const message =
+        "مرحباً Alpha-Cours، أرغب في تسجيل طلب جديد:\n" +
+        "• الاسم: " + name + "\n" +
+        "• المستوى الدراسي: " + level + "\n" +
+        "• التوجه / البرنامج: " + program + "\n" +
+        "• رقم الهاتف: " + phone + "\n" +
+        "• الفرع: حي الناجي رقم 27، سيدي علال البحراوي";
+
+      const waUrl = "https://api.whatsapp.com/send?phone=" + WHATSAPP_NUMBER + "&text=" + encodeURIComponent(message);
+      window.open(waUrl, "_blank");
+      this.reset();
+    });
+
+    (function init() {
+      const savedUrl = localStorage.getItem(STORAGE_URL_KEY) || "";
+      document.getElementById("sheetWebAppUrl").value = savedUrl;
+      updateSheetStatusBadge(savedUrl);
+      renderRecentLogs();
+    })();
+  </script>
+</body>
+</html>
