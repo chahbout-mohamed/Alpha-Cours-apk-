@@ -332,13 +332,46 @@
     <!-- تبويب الحصص والبرامج -->
     <section id="tab-schedule" class="tab-section">
       <div class="card">
-        <h2>نظام الحصص والبرامج</h2>
+        <h2>جدول حصص المستوى الأول إعدادي (1AC)</h2>
         <ul class="info-list">
-          <li><strong>الوتيرة الأسبوعية:</strong> 3 حصص أسبوعياً، مدة كل حصة <strong>1.5 ساعة</strong>.</li>
-          <li><strong>المستويات المستهدفة:</strong> إعدادي، وثانوي تأهيلي جدع مشترك.</li>
-          <li><strong>المحاور الدراسية:</strong> المواد العلمية، والتحضير للامتحانات والجهوية.</li>
-          <li><strong>الرسوم الشهرية:</strong> تُحدد حسب المستوى والبرنامج عند التواصل المباشر مع الإدارة.</li>
+          <li><strong>الأيام:</strong> الإثنين، الأربعاء، الجمعة.</li>
+          <li><strong>التوقيت:</strong> من 19:00 إلى 20:30.</li>
+          <li><strong>عدد الحصص:</strong> 3 حصص أسبوعياً، مدة كل حصة ساعة ونصف.</li>
+          <li><strong>العدد الأقصى:</strong> 20 تلميذاً.</li>
         </ul>
+      </div>
+
+      <div class="card">
+        <h2>جدول حصص المستوى الثاني إعدادي (2AC)</h2>
+        <ul class="info-list">
+          <li><strong>الأيام:</strong> الثلاثاء، الخميس، السبت.</li>
+          <li><strong>التوقيت:</strong> من 19:00 إلى 20:30.</li>
+          <li><strong>عدد الحصص:</strong> 3 حصص أسبوعياً، مدة كل حصة ساعة ونصف.</li>
+          <li><strong>العدد الأقصى:</strong> 20 تلميذاً.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>المواد والأستاذ</h2>
+        <ul class="info-list">
+          <li><strong>الرياضيات (Mathématiques)</strong></li>
+          <li><strong>الفيزياء والكيمياء (Physique-Chimie)</strong></li>
+          <li><strong>علوم الحياة والأرض (Sciences de la Vie et de la Terre)</strong></li>
+          <li><strong>الأستاذ:</strong> Mohamed Chahbout</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>المؤسسات المذكورة في الملاحظات</h2>
+        <ul class="info-list">
+          <li>Les Perles de Zilli</li>
+          <li>Institut Riyad Al Aqsa</li>
+          <li>Iman El Ghazala</li>
+          <li>Moulay Driss</li>
+          <li>Institut Adam</li>
+          <li>Nayer Technopolis</li>
+        </ul>
+        <p style="font-size:0.82rem;color:var(--muted);margin-top:8px;">هذه أسماء المؤسسات كما وردت في الملاحظات، ولا تعني بالضرورة وجود شراكة معها.</p>
       </div>
     </section>
 
@@ -356,6 +389,8 @@
             <label for="studentLevel">المستوى الدراسي</label>
             <select id="studentLevel" required>
               <option value="">اختر المستوى الدراسي</option>
+              <option value="الأولى إعدادي (1AC)">الأولى إعدادي (1AC)</option>
+              <option value="الثانية إعدادي (2AC)">الثانية إعدادي (2AC)</option>
               <option value="إعدادي">إعدادي</option>
               <option value="ثانوي تأهيلي جدع مشترك">ثانوي تأهيلي جدع مشترك</option>
             </select>
