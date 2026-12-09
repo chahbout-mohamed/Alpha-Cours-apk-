@@ -39,7 +39,7 @@
         },
         "participantIds": {
           "$uid": {
-            ".validate": "newData.val() === true && ($uid === auth.uid || $uid === newData.parentUid || auth.token.admin === true)"
+            ".validate": "newData.val() === true && auth != null && auth.token.admin === true"
           }
         },
         "lastMessage": {
@@ -56,7 +56,8 @@
             ".validate": "newData.hasChildren(['senderUid','text','createdAt']) && newData.child('senderUid').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 4000 && newData.child('createdAt').isNumber()"
           }
         }
-      }
+      },
+      ".read": "auth != null && (auth.token.admin === true || (query.orderByChild === 'parentUid' && query.equalTo === auth.uid))"
     }
   }
 }
