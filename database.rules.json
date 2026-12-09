@@ -1,0 +1,61 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.token.admin === true)",
+        ".write": "auth != null && auth.token.admin === true"
+      }
+    },
+    "students": {
+      ".indexOn": [
+        "parentUids"
+      ],
+      "$studentId": {
+        ".read": "auth != null && (auth.token.admin === true || data.child('parentUids').child(auth.uid).val() === true)",
+        ".write": "auth != null && auth.token.admin === true"
+      }
+    },
+    "conversations": {
+      ".indexOn": [
+        "parentUid"
+      ],
+      "$conversationId": {
+        ".read": "auth != null && (auth.token.admin === true || (query.orderByChild === 'parentUid' && query.equalTo === auth.uid && data.child('parentUid').val() === auth.uid))",
+        ".write": "auth != null && auth.token.admin === true && (!data.exists() || newData.child('studentId').val() === data.child('studentId').val())",
+        "studentId": {
+          ".validate": "newData.isString() && newData.val().length > 0"
+        },
+        "studentName": {
+          ".validate": "newData.isString() && newData.val().length <= 160"
+        },
+        "level": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "parentUid": {
+          ".validate": "newData.isString() && newData.val().length > 0"
+        },
+        "participantIds": {
+          "$uid": {
+            ".validate": "newData.val() === true && ($uid === auth.uid || $uid === newData.parentUid || auth.token.admin === true)"
+          }
+        },
+        "lastMessage": {
+          ".write": "auth != null && root.child('conversations').child($conversationId).child('participantIds').child(auth.uid).val() === true",
+          ".validate": "newData.isString() && newData.val().length <= 4000"
+        },
+        "updatedAt": {
+          ".write": "auth != null && root.child('conversations').child($conversationId).child('participantIds').child(auth.uid).val() === true",
+          ".validate": "newData.isNumber()"
+        },
+        "messages": {
+          "$messageId": {
+            ".write": "auth != null && root.child('conversations').child($conversationId).child('participantIds').child(auth.uid).val() === true && !data.exists()",
+            ".validate": "newData.hasChildren(['senderUid','text','createdAt']) && newData.child('senderUid').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 4000 && newData.child('createdAt').isNumber()"
+          }
+        }
+      }
+    }
+  }
+}
