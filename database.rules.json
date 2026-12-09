@@ -15,7 +15,8 @@
       "$studentId": {
         ".read": "auth != null && (auth.token.admin === true || data.child('parentUids').child(auth.uid).val() === true)",
         ".write": "auth != null && auth.token.admin === true"
-      }
+      },
+      ".read": "auth != null && auth.token.admin === true"
     },
     "conversations": {
       ".indexOn": [
@@ -34,7 +35,7 @@
           ".validate": "newData.isString() && newData.val().length <= 80"
         },
         "parentUid": {
-          ".validate": "newData.isString() && newData.val().length > 0"
+          ".validate": "newData.isString() && newData.val().length > 0 && root.child('students').child(newData.parent().child('studentId').val()).child('parentUids').child(newData.val()).val() === true"
         },
         "participantIds": {
           "$uid": {
