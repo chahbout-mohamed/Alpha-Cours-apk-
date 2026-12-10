@@ -1,139 +1,132 @@
-# Alpha-Cours — Firebase cloud migration
+# Alpha-Cours V3 — Firebase setup
 
-This branch introduces the first cloud-integration scaffold. The current Android
-WebView wrapper and local admin page remain available. The parent portal is a
-separate online interface and requires a Firebase project before it can access
-real accounts or data.
+This guide is for the `develop/android-webview-local` branch. The protected
+`main` branch is not part of this workflow.
 
-## Target architecture
+## Approved architecture
 
-- Firebase Authentication: email/password parent sign-in.
-- Firebase Realtime Database: shared student, attendance, payment and result records.
-- Realtime Database Security Rules: parents can read only students explicitly linked to
-  their Firebase UID; only trusted admin accounts can write records.
-- Admin role: Firebase custom claim `admin: true`, assigned only by a trusted
-  Admin SDK environment. Never assign this claim from browser code.
-- Android app: continues to serve local assets using AndroidX WebViewAssetLoader.
+- Android app: existing HTML/CSS/JavaScript pages served by AndroidX
+  WebViewAssetLoader.
+- Authentication: Firebase Authentication, Email/Password.
+- Primary database: Firebase Realtime Database (JSON tree and realtime sync).
+- Student photos: Firebase Storage; store only the Storage object path in RTDB.
+- Authorization: Realtime Database Security Rules plus trusted admin custom
+  claims. Never rely on hidden buttons or client-side role values.
 
-## Firestore data model
+Cloud Firestore is not used by the V3 implementation. The old
+`firestore.rules` file is legacy and must not be deployed.
 
-```
-users/{uid}
-  displayName
-  role                 // informational only; authorization uses custom claims
+## 1. Create the Firebase database
 
-students/{studentId}
-  fullName
-  level
-  groupId
-  parentUids: [uid, ...]
-  active
+1. Open the existing `alpha-cours` Firebase project.
+2. Open Build > Realtime Database > Create Database.
+3. Choose the database region carefully; its location cannot be changed later.
+4. Choose Locked mode.
+5. After creation, copy the database URL shown in the console.
+6. Open Authentication > Sign-in method and enable Email/Password.
+7. Register a Firebase Web App in Project settings if one does not already
+   exist. Use its web configuration values in the app.
 
-students/{studentId}/attendance/{recordId}
-  date
-  status               // present | absent | late
-  note
+Do not switch to Test mode and do not enter real student information until
+the rules have been reviewed and tested.
 
-students/{studentId}/payments/{paymentId}
-  month                // YYYY-MM
-  amount
-  currency             // MAD
-  status               // paid | pending
-  paidAt
+## 2. Client configuration
 
-students/{studentId}/results/{resultId}
-  subject
-  assessment
-  score
-  maxScore
-  date
-```
+Update `app/src/main/assets/firebase-config.js` using the Web App config
+from the same Firebase project. Set the exact `databaseURL` displayed by
+Realtime Database; the URL format varies by database region.
 
-Each parent-child relationship is an explicit UID link in `parentUids`.
-Do not use a phone number alone as authorization.
+The Firebase web config is public client configuration. It is not an admin
+credential. Never add a service-account JSON file, private key, Admin SDK
+credential, or password to this repository or APK.
 
-## Firebase project setup
+## 3. Realtime Database structure
 
-1. Create a Firebase project in the Firebase Console.
-2. Register a Web app and copy its client configuration into
-   `app/src/main/assets/firebase-config.js`.
-3. Enable Authentication > Email/Password.
-4. Create the Firebase Realtime Database database.
-5. Publish `database.rules.json` from the Realtime Database Rules tab.
-6. Add `appassets.androidplatform.net` to Firebase Authentication's authorized
-   domains if the portal is accessed inside the Android WebView.
-7. Create parent accounts through a trusted admin process and link each UID
-   to the correct student record's `parentUids`.
-8. Assign the admin custom claim only from a trusted server/Admin SDK process.
+The V3 rules file, `database.rules.json`, defines these paths:
 
-Firebase web configuration is client-visible and is not a secret. Service
-account keys, private keys and Admin SDK credentials must never be committed
-to this repository or embedded in the APK.
+- `roles/{uid}`: role metadata maintained by a trusted admin process.
+- `userAccess/{uid}/students/{studentId}`: explicit UID-to-student access
+  map, maintained by a trusted admin process.
+- `users/{uid}`: basic user profile.
+- `studentProfiles/{studentId}`: student name, level, group, bio and photo
+  storage path.
+- `privateStudentInfo/{studentId}`: parent phone/email and address fields.
+- `attendance/{studentId}/{recordId}`: attendance records.
+- `payments/{studentId}/{paymentId}`: payment records.
+- `homework/{studentId}/{itemId}`: homework records.
+- `conversations/{conversationId}`: parent/admin chat metadata and messages.
 
-## Migration sequence
+The existing chat page currently reads the legacy `students/{studentId}`
+path to select students and resolve parent links. That path remains in the
+rules for compatibility during migration. Before live chat is enabled,
+either populate that compatibility path from trusted admin tooling or update
+the chat page and its rules together to use `studentProfiles` and
+`userAccess`. Do not create inconsistent duplicate records manually.
 
-1. Provision Firebase and validate Authentication + Realtime Database rules in the
-   Firebase Emulator Suite.
-2. Add a trusted admin backend (for example Cloud Functions) to provision
-   accounts, link parents, and write student records.
-3. Migrate existing local records only after reviewing and cleaning them.
-   Do not automatically upload localStorage because it may contain test data
-   or records without verified parent identity.
-4. Replace admin local-only writes with authenticated cloud operations.
-5. Enable parent read-only access and verify cross-account isolation.
-6. Add audit logs, backups, retention rules and operational monitoring.
-7. Release only after security and device testing.
+## 4. Security model
 
-## Current limitations
+- Admin access is granted by the Firebase custom claim `admin: true`.
+- Custom claims must be assigned only by a trusted Firebase Admin SDK
+  environment (for example, a protected Cloud Function or secure admin
+  workstation). Never assign admin privileges from browser JavaScript.
+- Each student account and parent account must be explicitly linked by
+  `userAccess/{uid}/students/{studentId}: true`.
+- Parent access to private contact/address data is limited to linked students.
+- Student self-service edits are limited by the rules to the student's bio
+  and photo path. Academic level, group, parent contact details and address
+  remain admin-managed.
+- The `roles` and `userAccess` records are not client-writable.
+- The root database rules deny access by default.
 
-- This scaffold does not create a Firebase project or configure billing.
-- No live cloud sync is active until valid Firebase client configuration,
-  Authentication and Firestore are provisioned.
-- The existing admin interface still stores its records locally. It is not yet
-  connected to Firestore.
-- Parent accounts and UID-to-student links must be created by an authorized
-  administrator; the parent portal cannot link itself to a student.
-- Security rules should be tested with the Firebase Emulator Suite before
-  entering real student or family data.
+The current rules are a starting implementation and must be tested in the
+Firebase Emulator Suite before publishing. Pay special attention to list
+queries, parent-child isolation, custom claims, chat writes, and validation.
+Do not publish untested rules or use real student/family data during tests.
 
+## 5. WebView authentication
 
-## V3 database decision — Realtime Database
+The app loads local assets through
+`https://appassets.androidplatform.net`. If Firebase Authentication
+requires an authorized domain for the WebView origin, add
+`appassets.androidplatform.net` under Authentication > Settings >
+Authorized domains. Keep external SDK requests on HTTPS.
 
-Alpha-Cours V3 uses Firebase Realtime Database for live chat instead of
-Cloud Firestore. Keep Firebase Authentication (Email/Password) in the same
-Firebase project. The old `firestore.rules` file is legacy documentation
-only and must NOT be deployed for this architecture.
+## 6. Student photos
 
-### Client configuration
-Add the Realtime Database URL shown in Firebase Console to
-`app/src/main/assets/firebase-config.js` as `databaseURL`. Keep the other
-Firebase web configuration values from the same Firebase Web App. These
-values are public client configuration; never commit service-account JSON.
+Enable Firebase Storage only when ready to implement photo upload. Store
+photos under a per-student path such as
+`students/{studentId}/profile/{filename}`, apply Storage Security Rules
+using the same verified UID-to-student relationship, and store the object
+path in `studentProfiles/{studentId}/photoPath`. Do not make student photos
+public by default.
 
-### Realtime Database paths
-- `users/{uid}`: user profile.
-- `students/{studentId}`: fullName, level, parentUids (UID-to-true map).
-- `conversations/{conversationId}`: studentId, studentName, level,
-  parentUid, participantIds (UID-to-true map), lastMessage, updatedAt.
-- `conversations/{conversationId}/messages/{messageId}`: senderUid, text,
-  createdAt (server timestamp in milliseconds).
+## 7. Migration and release sequence
 
-### Security and account provisioning
-Publish `database.rules.json` to Realtime Database Rules. Admin permissions
-require a trusted Firebase Admin SDK process to assign the custom claim
-`admin: true`; never set this claim in client code. Each student's
-`parentUids` must map only verified parent Firebase UIDs to true. The
-admin client creates a conversation only for a parent UID already linked
-to that student's record. Parents query only conversations where
-`parentUid` equals their authenticated UID.
+1. Create the Realtime Database and enable Email/Password Authentication.
+2. Add the real Web App config and database URL to the local config file.
+3. Test the database rules in the Firebase Emulator Suite.
+4. Set up a trusted admin provisioning process for custom claims and
+   parent/student links.
+5. Connect the admin student form to authenticated RTDB operations.
+6. Add Storage upload and profile-photo display.
+7. Add reviewed Excel import with duplicate detection and validation.
+8. Migrate local-only records only after verifying their accuracy and the
+   correct parent/student identities. Never automatically upload unknown
+   localStorage records.
+9. Test admin, student and parent accounts on Web and Android WebView.
+10. Build and inspect the APK; release only after security and functional
+    tests pass.
 
-### Current scope and prerequisites
-The integrated `chat.html` page supports text messaging only. The admin
-student selector reads cloud records at `students`; existing browser
-localStorage records are not automatically migrated. Provision the RTDB,
-paste the real web configuration and database URL, enable Email/Password,
-publish database rules, create/link parent accounts, and assign the admin
-custom claim before testing real conversations. File attachments, push
-notifications, read receipts, and cloud migration of admin student CRUD
-remain future work. Test rules with the Firebase Emulator Suite before
-using real student data.
+## Current implementation status
+
+- Realtime Database rules and this setup guide are prepared on
+  `develop/android-webview-local`.
+- The Firebase client config still contains placeholders because the
+  database has not yet been created and its actual URL/config are not known.
+- The existing student list still uses device-local `localStorage`; it is
+  not yet cloud-synchronized.
+- The existing chat page has an initial RTDB integration scaffold, but it
+  cannot operate until valid config, database rules, admin claim, and verified
+  parent/student links are provisioned.
+- No database has been created, no rules have been published, and no APK
+  build or live Firebase test has been performed by this change.
