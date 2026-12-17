@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "AlphaCours"
-include(":app")
+include(":app", ":student-app")
