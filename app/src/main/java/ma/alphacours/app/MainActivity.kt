@@ -5,7 +5,9 @@ import android.content.Intent
 import android.net.Uri
 import android.graphics.Color
 import android.os.Bundle
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -18,7 +20,7 @@ class MainActivity : Activity() {
 
     private lateinit var webView: WebView
     private lateinit var assetLoader: WebViewAssetLoader
-    private var bottomSystemInset = 0
+    private var bottomSystemInsetDp = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -74,6 +76,19 @@ class MainActivity : Activity() {
         }
 
         setContentView(webView)
+
+        // Read Android system-bar insets and pass the bottom safe area to the page.
+        ViewCompat.setOnApplyWindowInsetsListener(webView) { view, windowInsets ->
+            val safeInsets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            bottomSystemInsetDp =
+                (safeInsets.bottom / resources.displayMetrics.density).toInt()
+            view.setPadding(safeInsets.left, safeInsets.top, safeInsets.right, 0)
+            applyBottomInsetToWebView()
+            windowInsets
+        }
+        ViewCompat.requestApplyInsets(webView)
 
         if (savedInstanceState == null) {
             webView.loadUrl(START_URL)
