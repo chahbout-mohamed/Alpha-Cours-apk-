@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101010">
+<title>Alpha-Cours | فضاء ولي الأمر</title>
+<style>
+:root{--ink:#101010;--gold:#f4c430;--bg:#f5f6f8;--line:#e7e9ed;--muted:#777;--green:#16834a;--red:#b83d3d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#20232a;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}button,input{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+header{background:var(--ink);color:#fff;padding:18px max(16px,calc((100% - 1050px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:10px}.mark{width:42px;height:42px;border-radius:12px;background:var(--gold);color:#111;display:grid;place-items:center;font-size:23px;font-weight:900}.brand h1{font-size:18px;margin:0}.brand small{color:#bbb;font-size:11px}.wrap{width:min(100% - 28px,1050px);margin:22px auto 50px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}.login{max-width:430px;margin:7vh auto}.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:13px;font-weight:700}.field input{padding:12px;border:1px solid #d8dce3;border-radius:10px;width:100%}.btn{border:0;border-radius:10px;padding:11px 15px;font-weight:700}.gold{background:var(--gold);color:#111}.dark{background:#292929;color:#fff}.light{background:#eee;color:#222}.full{width:100%}.muted{color:var(--muted);font-size:13px;line-height:1.7}.notice{background:#fff6d9;color:#705700;padding:12px;border-radius:10px;font-size:12px;line-height:1.7;margin-top:14px}.error{color:var(--red);font-size:13px}.success{color:var(--green);font-size:13px}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stat{background:#fafafa;border:1px solid var(--line);border-radius:12px;padding:14px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:20px;margin-top:6px}.student{border:1px solid var(--line);border-radius:13px;padding:14px;margin:10px 0}.student h3{margin:0 0 5px}.tabs{display:flex;gap:7px;overflow:auto;margin:12px 0}.tab{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 12px;white-space:nowrap}.tab.active{background:var(--ink);color:var(--gold);border-color:var(--ink)}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:450px}th,td{text-align:right;padding:10px;border-bottom:1px solid #eee;font-size:13px}th{color:var(--muted);background:#fafafa}.empty{color:var(--muted);text-align:center;padding:20px}.pill{font-size:11px;border-radius:20px;padding:4px 9px;background:#e8f6ee;color:var(--green)}.pill.pending{background:#fff0e8;color:#a65a22}footer{text-align:center;color:#888;font-size:11px;padding:15px}
+@media(max-width:650px){header{padding:13px 15px}.grid{grid-template-columns:1fr 1fr}.wrap{margin-top:14px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="mark">α</div><div><h1>Alpha-Cours</h1><small>فضاء ولي الأمر</small></div></div><button id="logout" class="btn light hidden">تسجيل الخروج</button></header>
+<main class="wrap">
+<section id="configNotice" class="card hidden"><h2>إعداد الخدمة السحابية مطلوب</h2><p class="muted">لم يتم إعداد Firebase بعد. أضف بيانات مشروع Firebase في firebase-config.js ثم فعّل Authentication وCloud Firestore وفق دليل FIREBASE_SETUP.md.</p></section>
+<section id="loginCard" class="card login hidden"><h2>تسجيل دخول ولي الأمر</h2><p class="muted">استعمل البريد الإلكتروني وكلمة المرور اللذين وفرهما المركز.</p><form id="loginForm"><div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required></div><button class="btn gold full" type="submit">دخول</button><p id="loginError" class="error" role="alert"></p></form><div class="notice">إذا لم تتوفر على حساب، يرجى التواصل مع إدارة Alpha-Cours. لا يمكن إنشاء ربط التلميذ ذاتياً.</div></section>
+<section id="dashboard" class="hidden">
+<div class="card topline"><div><h2 style="margin:0">مرحبا بك</h2><p id="parentEmail" class="muted"></p></div><span class="pill">اتصال آمن</span></div>
+<div id="students"></div>
+<div id="details" class="hidden card"><div class="topline"><h3 id="studentTitle">ملف التلميذ</h3><span id="studentLevel" class="muted"></span></div><div class="tabs"><button class="tab active" data-tab="attendance">الحضور</button><button class="tab" data-tab="payments">الأداءات</button><button class="tab" data-tab="results">النتائج</button></div><div id="records"><p class="muted">اختر قسماً لعرض المعلومات.</p></div></div>
+<p id="loadError" class="error" role="alert"></p>
+</section>
+</main>
+<footer>Alpha-Cours · Au service de la réussite</footer>
+<script type="module">
+import { firebaseConfig } from "./firebase-config.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, getDocs, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+const configured = firebaseConfig && firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("REPLACE_") && firebaseConfig.projectId && !firebaseConfig.projectId.startsWith("REPLACE_");
+let auth=null, db=null, currentUser=null, selectedStudent=null;
+if (!configured) {
+  $("configNotice").classList.remove("hidden");
+} else {
+  try {
+    const app=initializeApp(firebaseConfig);
+    auth=getAuth(app);
+    db=getFirestore(app);
+    $("loginCard").classList.remove("hidden");
+    onAuthStateChanged(auth, async user => {
+      currentUser=user;
+      if(user){$("loginCard").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logout").classList.remove("hidden");$("parentEmail").textContent=user.email||"";await loadStudents();}
+      else{$("dashboard").classList.add("hidden");$("logout").classList.add("hidden");$("loginCard").classList.remove("hidden");}
+    });
+  } catch(err) { showError("تعذر تهيئة الاتصال السحابي. راجع إعداد Firebase."); }
+}
+function showError(message){$("loadError").textContent=message;}
+function safe(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginError").textContent="";try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);}catch(err){$("loginError").textContent="تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور أو تواصل مع المركز."; }});
+$("logout").addEventListener("click",()=>signOut(auth));
+async function loadStudents(){
+  $("students").innerHTML='<div class="card"><p class="muted">جار تحميل الملفات المرتبطة بحسابك...</p></div>';
+  try{
+    const q=query(collection(db,"students"),where("parentUids","array-contains",currentUser.uid));
+    const snap=await getDocs(q);
+    if(snap.empty){$("students").innerHTML='<div class="card empty">لا توجد ملفات مرتبطة بحسابك حالياً. يرجى التواصل مع إدارة المركز.</div>';return;}
+    $("students").innerHTML='<div class="grid"><div class="stat"><small>عدد الأبناء المرتبطين</small><strong>'+snap.size+'</strong></div><div class="stat"><small>الحساب</small><strong style="font-size:13px">'+safe(currentUser.email)+'</strong></div></div>'+snap.docs.map(d=>{const s=d.data();return '<article class="student"><h3>'+safe(s.fullName||"التلميذ")+'</h3><p class="muted">'+safe(s.level||"")+' · '+safe(s.groupId||"")+'</p><button class="btn gold" data-student="'+safe(d.id)+'" data-name="'+safe(s.fullName||"التلميذ")+'" data-level="'+safe(s.level||"")+'">عرض الملف</button></article>';}).join("");
+  }catch(err){showError("تعذر تحميل البيانات. تحقق من قواعد Firestore واتصال الإنترنت.");$("students").innerHTML="";}
+}
+$("students").addEventListener("click",e=>{const b=e.target.closest("[data-student]");if(!b)return;selectedStudent={id:b.dataset.student,name:b.dataset.name,level:b.dataset.level};$("studentTitle").textContent=selectedStudent.name;$("studentLevel").textContent=selectedStudent.level;$("details").classList.remove("hidden");loadRecords("attendance");});
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));loadRecords(b.dataset.tab);}));
+async function loadRecords(kind){
+  if(!selectedStudent)return;
+  $("records").innerHTML='<p class="muted">جار تحميل السجل...</p>';
+  const labels={attendance:["التاريخ","الحالة","ملاحظة"],payments:["الشهر","المبلغ","الوضعية"],results:["المادة","التقييم","النقطة"]};
+  try{
+    const ref=collection(db,"students",selectedStudent.id,kind);
+    const snap=await getDocs(query(ref,orderBy(kind==="attendance"?"date":kind==="payments"?"month":"date","desc")));
+    if(snap.empty){$("records").innerHTML='<div class="empty">لا توجد سجلات متاحة حالياً.</div>';return;}
+    const heads=labels[kind];
+    const rows=snap.docs.map(d=>{const x=d.data();let vals=kind==="attendance"?[x.date,x.status,x.note]:kind==="payments"?[x.month,(x.amount??"")+" "+(x.currency||"MAD"),x.status]:[x.subject,x.assessment,(x.score??"")+" / "+(x.maxScore??"")];return "<tr>"+vals.map(v=>"<td>"+safe(v||"—")+"</td>").join("")+"</tr>";}).join("");
+    $("records").innerHTML='<div class="tablewrap"><table><thead><tr>'+heads.map(h=>"<th>"+h+"</th>").join("")+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+  }catch(err){$("records").innerHTML='<p class="error">تعذر تحميل هذا السجل. تحقق من صلاحيات الوصول.</p>';}
+}
+</script>
+</body>
+</html>
