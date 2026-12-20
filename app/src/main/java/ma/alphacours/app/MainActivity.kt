@@ -3,8 +3,10 @@ package ma.alphacours.app
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import android.graphics.Color
 import android.os.Bundle
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -16,10 +18,13 @@ class MainActivity : Activity() {
 
     private lateinit var webView: WebView
     private lateinit var assetLoader: WebViewAssetLoader
+    private var bottomSystemInset = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        WindowCompat.setDecorFitsSystemWindows(window, true)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.navigationBarColor = Color.rgb(246, 247, 248)
+        WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightNavigationBars = true
 
         assetLoader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
@@ -99,7 +104,19 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
+    private fun applyBottomInsetToWebView() {
+        if (!::webView.isInitialized) return
+        webView.evaluateJavascript(
+            "document.documentElement.style.setProperty('--android-bottom-inset', '" + bottomSystemInset + "px');",
+            null
+        )
+    }
+
     private inner class LocalContentClient : WebViewClient() {
+        override fun onPageFinished(view: WebView, url: String) {
+            applyBottomInsetToWebView()
+        }
+
         override fun shouldInterceptRequest(
             view: WebView,
             request: WebResourceRequest
