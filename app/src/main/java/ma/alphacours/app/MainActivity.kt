@@ -122,7 +122,7 @@ class MainActivity : Activity() {
     private fun applyBottomInsetToWebView() {
         if (!::webView.isInitialized) return
         webView.evaluateJavascript(
-            "document.documentElement.style.setProperty('--android-bottom-inset', '" + bottomSystemInset + "px');",
+            "document.documentElement.style.setProperty('--android-bottom-inset', '" + bottomSystemInsetDp + "px');",
             null
         )
     }
