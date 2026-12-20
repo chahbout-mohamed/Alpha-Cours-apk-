@@ -31,22 +31,29 @@ Implement the 12 user-approved student-app capabilities without changing the app
 - Establish non-production test accounts and synthetic student records.
 - Acceptance: no live student data used during development; existing build remains reproducible.
 
-### Phase 1 — Firebase foundation and identity
-- Create/confirm RTDB in existing `alpha-cours` Firebase project; enable Email/Password.
-- Add real web-app config locally/through approved CI secret/config process; never commit private credentials.
-- Implement sign-in, sign-out, password reset, auth persistence and session expiry handling.
-- Provision roles and parent/student links through trusted admin-only process.
-- Test RTDB rules in Emulator Suite: unauthenticated denied; student sees own data only; parent sees linked child only; admin can manage; student cannot write grades/attendance/role fields.
-- Acceptance: automated positive and negative authorization tests pass.
+### Phase 1 — Local-first student foundation (CURRENT)
+- Keep Firebase completely out of the critical path until the basic student-app stages are complete.
+- Use clearly labelled synthetic/demo data only; do not enter real student records into this unauthenticated local preview.
+- Complete and verify the home dashboard, timetable, student profile, photo/bio editing, lessons and homework screens.
+- Persist only permitted preview preferences/profile fields locally; compress photos and handle storage errors safely.
+- Keep grades and attendance read-only in the student interface; no student-side editing.
+- Keep chat and social interactions visibly labelled as local/demo until authentication, moderation and server-side authorization exist.
+- Acceptance: navigation works, profile/photo changes survive app restart on the same device, no false claim of cloud sync, and the Android build passes.
 
-### Phase 2 — Student core and academic data
+### Deferred phase — Firebase and real multi-device identity
+- After the basic stages are approved, configure Firebase Authentication Email/Password, RTDB and private Storage.
+- Add trusted role provisioning and explicit parent/student links; never assign privileged roles from client-side JavaScript.
+- Test RTDB/Storage rules in Emulator Suite before using any real student records.
+- Acceptance: automated positive and negative authorization tests pass, and data isolation is verified across separate test accounts.
+
+### Phase 2 — Student core and academic data (local demo first; cloud sync deferred)
 - Home and weekly timetable from RTDB.
 - Profile: student may edit only approved bio/photo; academic identity fields remain admin-managed.
 - Lessons, homework and exercises by level/group/subject; file paths protected.
 - Grades and attendance read-only to student and linked parent; writes restricted to admin/authorized staff.
 - Acceptance: data updates appear across two authenticated devices; unauthorized reads/writes are denied.
 
-### Phase 3 — Social, chat and notifications
+### Phase 3 — Social, chat and notifications (local preview only; real messaging deferred)
 - Admin-reviewed posts and announcements; safe comments/reactions and report flow.
 - Chat conversations with explicit participant membership, moderation/reporting, rate limits and safe content controls. Student messaging must not be enabled until rules and moderation are tested.
 - Notifications for timetable changes, new assignments, announcements and approved messages; permission-aware and privacy-conscious.
@@ -59,7 +66,7 @@ Implement the 12 user-approved student-app capabilities without changing the app
 - Interactive quizzes with server-defined questions, validated attempts and non-sensitive motivational points/badges.
 - Acceptance: airplane-mode tests, reconnect/sync tests, duplicate-submit tests and score validation pass.
 
-### Phase 5 — Parent account and central linking
+### Phase 5 — Parent account and central linking (deferred until Firebase)
 - Separate parent login, explicit admin-approved link to one or more students.
 - Parent view is limited to linked child's approved schedule, homework, grades/attendance and announcements.
 - Student account remains separate; parent cannot impersonate student or edit student academic records.
@@ -86,10 +93,9 @@ Implement the 12 user-approved student-app capabilities without changing the app
 12. Full test and APK — CI success plus real-device functional/security verification.
 
 ## Current blockers / required project-owner actions
-- Firebase project must have RTDB created and Email/Password enabled.
-- Real Firebase Web App config and RTDB URL are not yet present in repository; provide them through a safe local/CI configuration method, never paste service-account credentials.
-- Student/parent test accounts and synthetic linked records must be provisioned.
-- Firebase Emulator Suite tests must pass before deploying rules or using real student records.
+- Firebase setup is intentionally deferred by the project owner until the basic student-app stages are complete.
+- Continue using synthetic/demo data only. Do not use real student records in the local preview.
+- Before Firebase activation, provision student/parent test accounts and pass Firebase Emulator Suite authorization tests.
 
 ## Change control
 All implementation changes go to feature branches. No direct edits to protected `main`; create PRs with test evidence and preserve the approved student design.
