@@ -140,6 +140,6 @@ class MainActivity : Activity() {
     companion object {
         private const val ASSET_ORIGIN = "https://appassets.androidplatform.net/"
         private const val START_URL =
-            "https://appassets.androidplatform.net/assets/index.html"
+            "https://appassets.androidplatform.net/assets/super-admin.html"
     }
 }
